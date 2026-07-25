@@ -3,8 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Nolan Index</title>
-<meta name="description" content="Rank every Christopher Nolan film. Hand out the awards. Unlock The Odyssey.">
+<title>The Nolan Index — Rank Every Christopher Nolan Film</title>
+<meta name="description" content="Score every Christopher Nolan film, crown the best set piece, and unlock The Odyssey. Built for people who argue about this stuff.">
+
+<!-- ============================================================
+     OPEN GRAPH / SOCIAL PREVIEW
+     TODO before deploy: replace https://YOURSITE.netlify.app
+     with your real Netlify URL (3 spots below).
+     OG images must be ABSOLUTE urls — relative paths won't unfurl.
+     Recommended image: 1200x630px, put it at /og.png in the repo root.
+     ============================================================ -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Nolan Index">
+<meta property="og:title" content="The Nolan Index — Rank Every Christopher Nolan Film">
+<meta property="og:description" content="Score every Nolan film. Crown the best set piece. Prove you've seen The Odyssey.">
+<meta property="og:url" content="https://YOURSITE.netlify.app">
+<meta property="og:image" content="https://YOURSITE.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Nolan Index">
+<meta name="twitter:description" content="Score every Nolan film. Crown the best set piece. Prove you've seen The Odyssey.">
+<meta name="twitter:image" content="https://YOURSITE.netlify.app/og.png">
+<meta name="theme-color" content="#0a0e14">
+<link rel="canonical" href="https://YOURSITE.netlify.app">
+
+<!-- ============================================================
+     ANALYTICS — pick ONE, uncomment, replace the domain.
+     Both are cookieless + GDPR-friendly (no consent banner needed).
+     Plausible: paid, best dashboard. GoatCounter: free forever.
+     ============================================================ -->
+<!-- <script defer data-domain="YOURSITE.netlify.app" src="https://plausible.io/js/script.js"></script> -->
+<!-- <script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script> -->
+
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Spline+Sans+Mono:wght@400;500;600&display=swap');
 
@@ -28,7 +59,6 @@
   .kicker{font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--amber);margin-bottom:12px}
   h1{font-size:clamp(36px,10vw,84px);font-weight:900;line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
   h1 span{color:var(--dim)}
-  .sub{margin-top:14px;max-width:580px;color:var(--fog);font-size:13px;font-family:'Spline Sans Mono',monospace}
 
   .awardbar{
     display:flex;flex-wrap:wrap;gap:6px;align-items:center;
@@ -69,19 +99,16 @@
   .note-input:hover,.note-input:focus{border-bottom-color:var(--dim)}
   .note-input::placeholder{color:var(--dim);opacity:.6}
 
-  /* score row: value + slider inline, thumb-friendly */
   .score-row{display:flex;align-items:center;gap:14px;margin-top:12px}
   .rate-val{
     font-family:'Spline Sans Mono',monospace;font-size:28px;font-weight:600;
-    line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;
-    min-width:66px;
+    line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:66px;
   }
   .rate-val small{font-size:11px;color:var(--dim);font-weight:400;margin-left:2px}
   .rate-val.empty{color:var(--dim)}
   .rate-slider{
     -webkit-appearance:none;appearance:none;flex:1;height:6px;
-    background:var(--line);border-radius:3px;outline:none;cursor:pointer;
-    touch-action:none;
+    background:var(--line);border-radius:3px;outline:none;cursor:pointer;touch-action:none;
   }
   .rate-slider::-webkit-slider-thumb{
     -webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
@@ -97,38 +124,51 @@
     text-transform:uppercase;font-weight:600;
   }
 
-  .badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .bpick{
-    font-family:'Spline Sans Mono',monospace;font-size:10px;font-weight:600;
-    letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;border-radius:2px;
-    background:transparent;border:1px solid var(--line);color:var(--dim);cursor:pointer;
-    transition:border-color .18s,color .18s,background .18s;user-select:none;
-    min-height:38px;
+  /* ---- set piece: per-film favorite ---- */
+  .sp-line{
+    display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;
+    font-family:'Spline Sans Mono',monospace;font-size:10px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
   }
-  .bpick:hover:not(:disabled){border-color:var(--fog);color:var(--fog)}
-  .bpick.on{border-color:var(--gold);color:var(--gold);background:rgba(232,197,71,.08);box-shadow:0 0 8px rgba(232,197,71,.15)}
-  .bpick:disabled{opacity:.32;cursor:not-allowed}
-  .bpick .lock{font-size:9px;opacity:.7;margin-left:4px}
+  .sp-toggle{
+    font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.04em;
+    padding:8px 12px;border-radius:2px;min-height:36px;cursor:pointer;
+    background:transparent;border:1px dashed var(--line);color:var(--fog);
+    transition:border-color .15s,color .15s;text-transform:none;
+  }
+  .sp-toggle:hover{border-color:var(--steel);color:var(--steel)}
+  .sp-toggle.picked{border-style:solid;border-color:var(--steel);color:var(--steel)}
+  .sp-toggle .caret{opacity:.6;margin-left:5px;font-size:9px}
 
-  /* set piece scene picker */
   .scene-picker{
     display:none;flex-wrap:wrap;gap:6px;margin-top:8px;padding:10px;
-    border:1px dashed var(--gold);border-radius:2px;background:rgba(232,197,71,.04);
+    border:1px dashed var(--steel);border-radius:2px;background:rgba(74,144,217,.05);
   }
   .scene-picker.open{display:flex}
   .scene-picker .hint{
     width:100%;font-family:'Spline Sans Mono',monospace;font-size:9px;
-    letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:2px;
+    letter-spacing:.15em;text-transform:uppercase;color:var(--steel);margin-bottom:2px;
   }
   .scene{
     font-family:'Spline Sans Mono',monospace;font-size:11px;padding:8px 12px;border-radius:2px;
     background:transparent;border:1px solid var(--line);color:var(--fog);cursor:pointer;
     transition:border-color .15s,color .15s;min-height:36px;
   }
-  .scene:hover{border-color:var(--gold);color:var(--gold)}
-  .scene.chosen{border-color:var(--gold);color:var(--ink);background:var(--gold);font-weight:600}
+  .scene:hover{border-color:var(--steel);color:var(--steel)}
+  .scene.chosen{border-color:var(--steel);color:var(--ink);background:var(--steel);font-weight:600}
 
-  /* odyssey gate */
+  .badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .bpick{
+    font-family:'Spline Sans Mono',monospace;font-size:10px;font-weight:600;
+    letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;border-radius:2px;
+    background:transparent;border:1px solid var(--line);color:var(--dim);cursor:pointer;
+    transition:border-color .18s,color .18s,background .18s;user-select:none;min-height:38px;
+  }
+  .bpick:hover:not(:disabled){border-color:var(--fog);color:var(--fog)}
+  .bpick.on{border-color:var(--gold);color:var(--gold);background:rgba(232,197,71,.08);box-shadow:0 0 8px rgba(232,197,71,.15)}
+  .bpick:disabled{opacity:.32;cursor:not-allowed}
+  .bpick .lock{font-size:9px;opacity:.75;margin-left:4px;text-transform:none;letter-spacing:0}
+
   .gate{margin-top:12px}
   .gate .q{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--paper);margin-bottom:10px;line-height:1.5}
   .gate-opts{display:flex;flex-wrap:wrap;gap:7px}
@@ -173,6 +213,64 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* haven't-seen state */
+  .unseen-divider{
+    font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--dim);margin:22px 6px 6px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .unseen-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .card.unseen{opacity:.42;padding:12px 18px;border-style:dashed}
+  .card.unseen:hover{opacity:.7;border-color:var(--line)}
+  .card.unseen .rank{font-size:20px;color:var(--dim)}
+  .card.unseen h2{font-size:15px;color:var(--fog)}
+  .unseen-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .seen-toggle{
+    font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.06em;
+    text-transform:uppercase;padding:8px 12px;border-radius:2px;min-height:34px;
+    background:transparent;border:1px solid var(--line);color:var(--fog);cursor:pointer;
+  }
+  .seen-toggle:hover{border-color:var(--amber);color:var(--amber)}
+  .unseen-btn{margin-left:auto;border-style:dashed}
+
+  /* sheets */
+  .sheet-wrap{
+    position:fixed;inset:0;background:rgba(6,9,13,.72);backdrop-filter:blur(3px);
+    z-index:70;display:none;align-items:flex-end;justify-content:center;
+  }
+  .sheet-wrap.open{display:flex}
+  .sheet{
+    background:var(--panel);border:1px solid var(--line);border-bottom:none;
+    border-radius:4px 4px 0 0;width:100%;max-width:560px;padding:22px 20px 26px;
+    max-height:86vh;overflow:auto;
+  }
+  .sheet h3{
+    font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--amber);margin-bottom:14px;
+  }
+  .sheet p{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--dim);margin-bottom:12px;line-height:1.6}
+  .sheet-opt{
+    display:block;width:100%;text-align:left;margin-bottom:9px;
+    font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.04em;
+    padding:14px 16px;border-radius:2px;min-height:48px;cursor:pointer;
+    background:transparent;border:1px solid var(--line);color:var(--paper);
+    transition:border-color .15s,color .15s;
+  }
+  .sheet-opt:hover{border-color:var(--amber);color:var(--amber)}
+  .sheet-opt small{display:block;color:var(--dim);font-size:10px;margin-top:4px;letter-spacing:0}
+  .sheet-code{
+    width:100%;background:var(--ink);border:1px solid var(--line);color:var(--fog);
+    font-family:'Spline Sans Mono',monospace;font-size:11px;padding:10px;border-radius:2px;
+    resize:none;height:76px;margin-bottom:10px;outline:none;
+  }
+  .sheet-code:focus{border-color:var(--steel)}
+  .sheet-close{
+    width:100%;margin-top:6px;font-family:'Spline Sans Mono',monospace;font-size:11px;
+    letter-spacing:.08em;text-transform:uppercase;padding:12px;border-radius:2px;
+    background:transparent;border:1px solid var(--dim);color:var(--dim);cursor:pointer;min-height:44px;
+  }
+  .sheet-close:hover{border-color:var(--fog);color:var(--fog)}
+
   @media (prefers-reduced-motion: reduce){.card{transition:none}}
   @media(min-width:700px){
     .card{grid-template-columns:52px 1fr;padding:20px 24px}
@@ -186,7 +284,6 @@
 <header>
   <div class="kicker">&#9719; One rating &middot; Five awards &middot; The Odyssey awaits</div>
   <h1>The Nolan<br><span>Index</span></h1>
-  <p class="sub">Score each film 0&ndash;10. Hand out the awards &mdash; max three per film, each award lives on exactly one film. Seen The Odyssey? Prove it.</p>
 </header>
 
 <div class="awardbar" id="awardbar"><b>AWARDS</b></div>
@@ -194,51 +291,54 @@
 <div class="list" id="list"></div>
 
 <div class="bar">
-  <div class="stat"><b id="count">0</b>/<span id="denom">10</span> &middot; avg <b id="avg">&mdash;</b></div>
+  <div class="stat"><b id="count">0</b>/<span id="denom">12</span> rated</div>
   <div class="btns">
-    <button class="ctrl" id="copy">Copy</button>
     <button class="ctrl" id="save">Save</button>
-    <button class="ctrl" id="load">Load</button>
+    <button class="ctrl primary" id="share">Share</button>
     <button class="ctrl" id="reset">Reset</button>
-    <button class="ctrl primary" id="rank">Re-rank</button>
   </div>
+</div>
+
+<div class="sheet-wrap" id="sheet-wrap">
+  <div class="sheet" id="sheet"></div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 const FILMS=[
-  {id:'opp', t:'Oppenheimer', y:2023, scenes:['Trinity test','Fission vs. fusion hearing','The stadium speech']},
+  {id:'opp', t:'Oppenheimer', y:2023, scenes:['Trinity test','The security hearing','Stadium speech / stomping']},
   {id:'tdk', t:'The Dark Knight', y:2008, scenes:['The truck flip','The tumbler','Bank heist opening','Hong Kong extraction']},
-  {id:'pre', t:'The Prestige', y:2006, n:'turn-of-the-century vibes, obsession, sacrifice, talent', scenes:['The Transported Man reveal','Tesla\u2019s field of hats','The drowning tanks']},
-  {id:'inc', t:'Inception', y:2010, scenes:['Rotating hallway','Snow mountain heist','Paris folds on top of itself','Zero-g van drop']},
+  {id:'pre', t:'The Prestige', y:2006, n:'turn-of-the-century vibes, obsession, sacrifice, talent', scenes:['The Transported Man','Tesla\u2019s field of hats','The drowning tanks']},
+  {id:'inc', t:'Inception', y:2010, scenes:['Rotating hallway','Snow mountain heist','Paris folds on itself','Zero-g van drop']},
   {id:'tdkr',t:'The Dark Knight Rises', y:2012, scenes:['The bat scene','Plane hijack prologue','Stadium collapse','Sewer fight with Bane']},
-  {id:'int', t:'Interstellar', y:2014, scenes:['The docking scene','Tidal wave planet','The tesseract','Leaving Earth launch']},
+  {id:'int', t:'Interstellar', y:2014, scenes:['The docking scene','Tidal wave planet','The tesseract','Launch sequence']},
   {id:'bb',  t:'Batman Begins', y:2005, scenes:['Monorail finale','Fear gas in the Narrows','League of Shadows training']},
   {id:'ten', t:'Tenet', y:2020, scenes:['The plane scene','Inverted highway chase','Temporal pincer battle']},
-  {id:'dun', t:'Dunkirk', y:2017, scenes:['Spitfire glide landing','The mole under fire','The sinking below deck']},
+  {id:'dun', t:'Dunkirk', y:2017, scenes:['Spitfire glide landing','The mole under fire','Sinking below deck']},
   {id:'mem', t:'Memento', y:2000, scenes:['Reversed polaroid opening','The tattoo reveal','Chasing / being chased']},
-  {id:'ody', t:'The Odyssey', y:2026, locked:true, scenes:['(score it first \u2014 scenes coming)']},
+  {id:'ins', t:'Insomnia', y:2002, scenes:['The log-jam chase','Fog shootout on the beach','The lake house standoff','Midnight sun interrogation']},
+  {id:'fol', t:'Following', y:1998, scenes:['Following strangers','The first break-in','The bar setup','The final reveal']},
+  {id:'ody', t:'The Odyssey', y:2026, locked:true, scenes:['The cyclops','The sirens','Return to Ithaca','The bow of Odysseus']},
 ];
 const BATS=['bb','tdk','tdkr'];
 const AW=[
   {k:'batman',  icon:'\u{1F987}', label:'Best Batman', only:BATS},
-  {k:'setpiece',icon:'\u{1F4A5}', label:'Best Set Piece', scene:true},
+  {k:'setpiece',icon:'\u{1F4A5}', label:'Best Set Piece', needsScene:true},
   {k:'twist',   icon:'\u233E',    label:'Best Twist'},
   {k:'villain', icon:'\u2620',    label:'Best Villain'},
-  {k:'voice',   icon:'\u{1F5E3}', label:'Best Voice'},
+  {k:'rewatch', icon:'\u27F3',    label:'Most Rewatchable'},
 ];
 const MAX_BADGES=3;
 const LS_KEY='nolan-index-v1';
 
-let state={}, notes={}, prevRank={};
-let awards={batman:'',setpiece:'',twist:'',villain:'',voice:''};
-let scenePick='';          // chosen scene name for setpiece
+let state={}, notes={}, favScene={}, prevRank={};
+let awards={batman:'',setpiece:'',twist:'',villain:'',rewatch:''};
 let odysseyUnlocked=false;
-let openScenePicker='';    // film id whose scene picker is expanded
+let openScenePicker='';
 let order=FILMS.filter(f=>!f.locked).map(f=>f.id);
 
-function freshState(){const s={};FILMS.forEach(f=>s[f.id]={rating:null});return s;}
+function freshState(){const s={};FILMS.forEach(f=>s[f.id]={rating:null,unseen:false});return s;}
 state=freshState();
 FILMS.forEach(f=>{ if(f.n) notes[f.id]=f.n; });
 
@@ -251,12 +351,26 @@ function tierOf(v){
 }
 const activeFilms=()=>FILMS.filter(f=>!f.locked||odysseyUnlocked);
 const badgeCount=id=>AW.filter(a=>awards[a.k]===id).length;
+const seenFilms=()=>activeFilms().filter(f=>!state[f.id].unseen);
 
-/* ---------- persistence (works when hosted; silently skipped in sandboxed previews) ---------- */
+function toggleUnseen(id){
+  const s=state[id];
+  s.unseen=!s.unseen;
+  if(s.unseen){
+    s.rating=null;                                  // an unseen film holds no score
+    AW.forEach(a=>{ if(awards[a.k]===id) awards[a.k]=''; });   // release its awards
+    if(openScenePicker===id) openScenePicker='';
+  }
+  reRank(true);
+}
+const esc=s=>String(s).replace(/"/g,'&quot;');
+
+/* ---------- persistence ---------- */
 function persist(){
-  try{
-    localStorage.setItem(LS_KEY,JSON.stringify({s:state,n:notes,o:order,a:awards,sp:scenePick,ody:odysseyUnlocked}));
-  }catch(e){}
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(snapshot())); }catch(e){}
+}
+function snapshot(){
+  return {s:state,n:notes,o:order,a:awards,fs:favScene,ody:odysseyUnlocked};
 }
 function restore(){
   try{
@@ -265,38 +379,41 @@ function restore(){
   }catch(e){}
 }
 function applySave(d){
-  state=d.s; notes=d.n||{}; scenePick=d.sp||'';
-  awards=Object.assign({batman:'',setpiece:'',twist:'',villain:'',voice:''},d.a||{});
+  state=d.s; notes=d.n||{}; favScene=d.fs||{};
+  awards=Object.assign({batman:'',setpiece:'',twist:'',villain:'',rewatch:''},d.a||{});
+  delete awards.voice;
   odysseyUnlocked=!!d.ody;
+  if(odysseyUnlocked) FILMS.find(f=>f.id==='ody').locked=false;
   order=(d.o||[]).filter(id=>FILMS.some(f=>f.id===id));
-  activeFilms().forEach(f=>{ if(!order.includes(f.id)) order.push(f.id); if(!state[f.id]) state[f.id]={rating:null}; });
+  activeFilms().forEach(f=>{ if(!order.includes(f.id)) order.push(f.id); });
   order=order.filter(id=>id!=='ody'||odysseyUnlocked);
-  FILMS.forEach(f=>{ if(!state[f.id]) state[f.id]={rating:null}; });
+  FILMS.forEach(f=>{ if(!state[f.id]) state[f.id]={rating:null,unseen:false};
+                     if(state[f.id].unseen===undefined) state[f.id].unseen=false; });
 }
 
 /* ---------- awards ---------- */
-function toggleAward(key,id,sceneName){
+function toggleAward(key,id){
   const aw=AW.find(a=>a.k===key);
+  if(!aw) return;
   if(aw.only && !aw.only.includes(id)) return;
-  if(awards[key]===id && !aw.scene){ awards[key]=''; render(); persist(); return; }
-  if(aw.scene){
-    if(awards[key]===id && openScenePicker!==id && !sceneName){
-      awards[key]=''; scenePick=''; render(); persist(); return;   // remove
-    }
-    if(!sceneName){                                                 // open picker
-      if(awards[key]!==id && badgeCount(id)>=MAX_BADGES){ toast('That film already holds 3 badges'); return; }
-      openScenePicker=(openScenePicker===id?'':id); render(); return;
-    }
-    awards[key]=id; scenePick=sceneName; openScenePicker='';        // choose scene
-    render(); persist(); return;
+  if(awards[key]===id){ awards[key]=''; render(); persist(); return; }
+  if(aw.needsScene && !favScene[id]){
+    openScenePicker=id; render();
+    toast('Pick this film\u2019s best set piece first');
+    return;
   }
   if(badgeCount(id)>=MAX_BADGES){ toast('That film already holds 3 badges'); return; }
   awards[key]=id; render(); persist();
 }
-
+function chooseScene(id,scene){
+  favScene[id]=(favScene[id]===scene?'':scene);
+  if(!favScene[id] && awards.setpiece===id) awards.setpiece='';
+  openScenePicker='';
+  render(); persist();
+}
 function badgesFor(id){
   return AW.filter(a=>awards[a.k]===id).map(a=>
-    a.icon+' '+a.label+(a.scene&&scenePick?' \u00B7 '+scenePick:'')
+    a.icon+' '+a.label+(a.needsScene&&favScene[id]?' \u00B7 '+favScene[id]:'')
   );
 }
 
@@ -313,38 +430,54 @@ function cardHTML(f,i){
   }
   const full=badgeCount(f.id)>=MAX_BADGES;
   const picker=AW.map(a=>{
-    if(a.only && !a.only.includes(f.id)) return '';   // Best Batman: trilogy only
+    if(a.only && !a.only.includes(f.id)) return '';
     const on=awards[a.k]===f.id;
     const heldElsewhere=awards[a.k] && awards[a.k]!==f.id;
     const disabled=(!on && full);
     let title=on?'tap to remove':heldElsewhere?('currently: '+FILMS.find(x=>x.id===awards[a.k]).t):'award to this film';
     if(disabled) title='this film already has 3 badges';
     return '<button class="bpick'+(on?' on':'')+'" data-aw="'+a.k+'" data-f="'+f.id+'"'
-      +(disabled?' disabled':'')+' title="'+title+'">'
+      +(disabled?' disabled':'')+' title="'+esc(title)+'">'
       +a.icon+' '+a.label
-      +(on&&a.scene&&scenePick?'<span class="lock">\u00B7 '+scenePick+'</span>':'')
+      +(on&&a.needsScene&&favScene[f.id]?'<span class="lock">\u00B7 '+favScene[f.id]+'</span>':'')
       +(heldElsewhere?'<span class="lock">&#8226; '+FILMS.find(x=>x.id===awards[a.k]).t.split(' ').slice(-1)[0]+'</span>':'')
       +'</button>';
   }).join('');
 
-  const scenesOpen=openScenePicker===f.id;
-  const scenePicker='<div class="scene-picker'+(scenesOpen?' open':'')+'">'
-    +'<div class="hint">&#128165; pick the set piece</div>'
-    +f.scenes.map(sc=>'<button class="scene'+(awards.setpiece===f.id&&scenePick===sc?' chosen':'')+'" data-f="'+f.id+'" data-scene="'+sc.replace(/"/g,'&quot;')+'">'+sc+'</button>').join('')
+  const fav=favScene[f.id];
+  const spLine='<div class="sp-line">'
+    +'<span>&#128165; Set piece</span>'
+    +'<button class="sp-toggle'+(fav?' picked':'')+'" data-sp="'+f.id+'">'
+      +(fav?fav:'choose\u2026')+'<span class="caret">'+(openScenePicker===f.id?'\u25B4':'\u25BE')+'</span>'
+    +'</button>'
+    +'</div>'
+    +'<div class="scene-picker'+(openScenePicker===f.id?' open':'')+'">'
+      +'<div class="hint">best moment in '+f.t+'</div>'
+      +f.scenes.map(sc=>'<button class="scene'+(fav===sc?' chosen':'')+'" data-f="'+f.id+'" data-scene="'+esc(sc)+'">'+sc+'</button>').join('')
     +'</div>';
 
   const sliderVal=scored?val:5;
   return '<div class="rank">'+String(i+1).padStart(2,'0')+delta+'</div>'
     +'<div class="title-block">'
       +'<h2>'+f.t+'</h2><span class="yr">'+f.y+'</span>'
-      +'<input class="note-input" data-f="'+f.id+'" placeholder="one-line verdict\u2026" value="'+(notes[f.id]||'').replace(/"/g,'&quot;')+'" maxlength="120">'
+      +'<input class="note-input" data-f="'+f.id+'" placeholder="one-line verdict\u2026" value="'+esc(notes[f.id]||'')+'" maxlength="120">'
       +'<div class="score-row">'
         +'<div class="rate-val'+(scored?'':' empty')+'">'+(scored?val.toFixed(1):'\u2013.\u2013')+'<small>/10</small></div>'
-        +'<input class="rate-slider'+(scored?'':' untouched')+'" type="range" min="0" max="10" step="0.1" value="'+sliderVal+'" data-f="'+f.id+'" aria-label="'+f.t+' rating">'
+        +'<input class="rate-slider'+(scored?'':' untouched')+'" type="range" min="0" max="10" step="0.1" value="'+sliderVal+'" data-f="'+f.id+'" aria-label="'+esc(f.t)+' rating">'
       +'</div>'
       +(scored?'<div class="tier" style="background:'+tierOf(val)[1]+';color:#0a0e14">'+tierOf(val)[0]+'</div>':'')
-      +'<div class="badge-row">'+picker+'</div>'
-      +scenePicker
+      +spLine
+      +'<div class="badge-row">'+picker
+        +'<button class="bpick unseen-btn" data-unseen="'+f.id+'" title="hide this film from the ranking">Haven\u2019t seen</button>'
+      +'</div>'
+    +'</div>';
+}
+
+function unseenHTML(f){
+  return '<div class="rank">&mdash;</div>'
+    +'<div class="title-block unseen-row">'
+      +'<div><h2>'+f.t+'</h2><span class="yr">'+f.y+'</span></div>'
+      +'<button class="seen-toggle" data-unseen="'+f.id+'">I\u2019ve seen it</button>'
     +'</div>';
 }
 
@@ -352,9 +485,8 @@ function lockedOdysseyHTML(){
   return '<div class="rank">&#8734;</div>'
     +'<div class="title-block"><h2>The Odyssey</h2><span class="yr">2026</span>'
     +'<div class="locked-msg">&#9719; LOCKED &mdash; rating this one is a privilege for those who\u2019ve made the voyage.</div>'
-    +'<div class="gate" id="gate">'
-      +'<button class="seen-btn" id="seen-btn">I\u2019ve seen it &#9656;</button>'
-    +'</div></div>';
+    +'<div class="gate" id="gate"><button class="seen-btn" id="seen-btn">I\u2019ve seen it &#9656;</button></div>'
+    +'</div>';
 }
 function gateQuestionHTML(){
   const opts=['Athena','Circe','Calypso','Penelope'];
@@ -370,11 +502,25 @@ function render(){
     ody.className='card locked'; ody.innerHTML=lockedOdysseyHTML();
     list.appendChild(ody);
   }
-  order.forEach((id,i)=>{
+  let n=0, dividerDone=false;
+  order.forEach(id=>{
     const f=FILMS.find(x=>x.id===id);
     const card=document.createElement('div');
-    card.className='card'+(state[id].rating!==null?' scored':'');
-    card.dataset.id=id; card.innerHTML=cardHTML(f,i);
+    card.dataset.id=id;
+    if(state[id].unseen){
+      if(!dividerDone){
+        const div=document.createElement('div');
+        div.className='unseen-divider';
+        div.textContent='haven\u2019t seen';
+        list.appendChild(div);
+        dividerDone=true;
+      }
+      card.className='card unseen';
+      card.innerHTML=unseenHTML(f);
+    } else {
+      card.className='card'+(state[id].rating!==null?' scored':'');
+      card.innerHTML=cardHTML(f,n); n++;
+    }
     list.appendChild(card);
   });
   bind(); updateBar(); renderAwardBar();
@@ -384,7 +530,8 @@ function renderAwardBar(){
   const bar=document.getElementById('awardbar');
   bar.innerHTML='<b>AWARDS</b>'+AW.map(a=>{
     const holder=awards[a.k];
-    const who=holder?FILMS.find(f=>f.id===holder).t:'open';
+    let who=holder?FILMS.find(f=>f.id===holder).t:'open';
+    if(holder&&a.needsScene&&favScene[holder]) who=favScene[holder];
     return '<span class="chip'+(holder?' taken':'')+'">'+a.icon+' '+who+'</span>';
   }).join('');
 }
@@ -394,6 +541,8 @@ function reRank(animate){
   const firsts={};
   if(animate) document.querySelectorAll('.card[data-id]').forEach(c=>firsts[c.dataset.id]=c.getBoundingClientRect().top);
   order=[...order].sort((a,b)=>{
+    const ua=state[a].unseen?1:0, ub=state[b].unseen?1:0;
+    if(ua!==ub) return ua-ub;                       // unseen sink out of view
     const va=state[a].rating, vb=state[b].rating;
     const sa=va===null?-1:va, sb=vb===null?-1:vb;
     return sb!==sa?sb-sa:(prevRank[a]??99)-(prevRank[b]??99);
@@ -437,16 +586,26 @@ function bind(){
   document.querySelectorAll('.note-input').forEach(inp=>{
     inp.addEventListener('input',e=>{ notes[e.target.dataset.f]=e.target.value; persist(); });
   });
-  document.querySelectorAll('.bpick').forEach(btn=>{
+  document.querySelectorAll('.bpick[data-aw]').forEach(btn=>{
     btn.addEventListener('click',e=>{
       const b=e.currentTarget;
       if(b.disabled) return;
       toggleAward(b.dataset.aw, b.dataset.f);
     });
   });
+  document.querySelectorAll('[data-unseen]').forEach(btn=>{
+    btn.addEventListener('click',e=>toggleUnseen(e.currentTarget.dataset.unseen));
+  });
+  document.querySelectorAll('.sp-toggle').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      const id=e.currentTarget.dataset.sp;
+      openScenePicker=(openScenePicker===id?'':id);
+      render();
+    });
+  });
   document.querySelectorAll('.scene').forEach(btn=>{
     btn.addEventListener('click',e=>{
-      toggleAward('setpiece', e.currentTarget.dataset.f, e.currentTarget.dataset.scene);
+      chooseScene(e.currentTarget.dataset.f, e.currentTarget.dataset.scene);
     });
   });
   const seen=document.getElementById('seen-btn');
@@ -463,7 +622,7 @@ function bind(){
         } else {
           ev.currentTarget.classList.add('shake');
           setTimeout(()=>ev.currentTarget.classList.remove('shake'),450);
-          toast('Seven years, sailor. Seven years. Try again \u2014 or go watch it.');
+          toast('Seven years, sailor. Seven years. Try again.');
         }
       });
     });
@@ -471,12 +630,10 @@ function bind(){
 }
 
 function updateBar(){
-  const films=activeFilms();
+  const films=seenFilms();
   const done=films.filter(f=>state[f.id].rating!==null);
   document.getElementById('count').textContent=done.length;
   document.getElementById('denom').textContent=films.length;
-  document.getElementById('avg').textContent=
-    done.length?(done.reduce((a,f)=>a+state[f.id].rating,0)/done.length).toFixed(1):'\u2014';
 }
 
 function toast(msg){
@@ -493,37 +650,144 @@ async function copyText(txt){
   }
 }
 
-document.getElementById('rank').addEventListener('click',()=>{reRank(true);window.scrollTo({top:0,behavior:'smooth'});});
+/* ---------------- sheets ---------------- */
+const sheetWrap=document.getElementById('sheet-wrap');
+const sheetEl=document.getElementById('sheet');
+function openSheet(html){
+  sheetEl.innerHTML=html+'<button class="sheet-close" id="sheet-close">Close</button>';
+  sheetWrap.classList.add('open');
+  document.getElementById('sheet-close').addEventListener('click',closeSheet);
+}
+function closeSheet(){ sheetWrap.classList.remove('open'); }
+sheetWrap.addEventListener('click',e=>{ if(e.target===sheetWrap) closeSheet(); });
 
-document.getElementById('copy').addEventListener('click',async()=>{
-  const lines=order.map((id,i)=>{
+/* ---------------- ranking text ---------------- */
+function rankingText(){
+  return order.filter(id=>!state[id].unseen).map((id,i)=>{
     const f=FILMS.find(x=>x.id===id), v=state[id].rating;
     return (i+1)+'. '+f.t+' \u2014 '+(v!==null?v.toFixed(1):'\u2013');
+  }).join('\n');
+}
+
+/* ---------------- share image ---------------- */
+async function buildImage(){
+  const ids=order.filter(id=>!state[id].unseen);
+  const W=1080, PADX=72, HEAD=250, ROW=84, FOOT=110;
+  const H=HEAD+ids.length*ROW+FOOT;
+  const c=document.createElement('canvas');
+  c.width=W; c.height=H;
+  const g=c.getContext('2d');
+
+  try{ await document.fonts.ready; }catch(e){}
+
+  g.fillStyle='#0a0e14'; g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(74,144,217,0.06)'; g.lineWidth=1;
+  for(let x=0;x<W;x+=78){ g.beginPath(); g.moveTo(x+.5,0); g.lineTo(x+.5,H); g.stroke(); }
+  g.fillStyle='#f5a623'; g.fillRect(0,0,W,7);
+
+  g.fillStyle='#e8edf2';
+  g.font='900 76px Archivo, Arial Black, sans-serif';
+  g.fillText('THE NOLAN', PADX, 128);
+  g.fillStyle='#5a6b80';
+  g.fillText('INDEX', PADX, 206);
+
+  let y=HEAD;
+  ids.forEach((id,i)=>{
+    const f=FILMS.find(x=>x.id===id), v=state[id].rating;
+    g.fillStyle='#f5a623';
+    g.font='600 30px "Spline Sans Mono", monospace';
+    g.fillText(String(i+1).padStart(2,'0'), PADX, y+30);
+
+    g.fillStyle='#e8edf2';
+    g.font='800 31px Archivo, sans-serif';
+    g.fillText(f.t.toUpperCase(), PADX+66, y+30);
+
+    g.fillStyle=v!==null?'#f5a623':'#5a6b80';
+    g.font='600 34px "Spline Sans Mono", monospace';
+    g.textAlign='right';
+    g.fillText(v!==null?v.toFixed(1):'\u2013', W-PADX, y+30);
+    g.textAlign='left';
+
+    const bx=PADX, bw=W-PADX*2, by=y+48;
+    g.fillStyle='#1e2836'; g.fillRect(bx,by,bw,6);
+    if(v!==null){
+      g.fillStyle='#4a90d9'; g.fillRect(bx,by,bw*(v/10),6);
+      g.beginPath(); g.arc(bx+bw*(v/10),by+3,9,0,Math.PI*2);
+      g.fillStyle='#f5a623'; g.fill();
+    }
+    y+=ROW;
   });
-  const ok=await copyText(lines.join('\n'));
-  toast(ok?'Ranking copied':'Copy failed');
+
+  const held=AW.filter(a=>awards[a.k]).map(a=>{
+    const t=FILMS.find(f=>f.id===awards[a.k]).t;
+    return a.label+': '+(a.needsScene&&favScene[awards[a.k]]?favScene[awards[a.k]]:t);
+  });
+  g.fillStyle='#5a6b80';
+  g.font='500 20px "Spline Sans Mono", monospace';
+  g.fillText(held.length?held.slice(0,2).join('   \u00B7   '):'nolanindex', PADX, H-52);
+
+  return new Promise(res=>c.toBlob(res,'image/png'));
+}
+
+async function shareImage(){
+  toast('Building image\u2026');
+  const blob=await buildImage();
+  if(!blob){ toast('Image failed'); return; }
+  const file=new File([blob],'nolan-index.png',{type:'image/png'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file],title:'The Nolan Index'}); closeSheet(); return; }
+    catch(e){ if(e.name==='AbortError'){ closeSheet(); return; } }
+  }
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='nolan-index.png'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  closeSheet(); toast('Image downloaded');
+}
+
+/* ---------------- buttons ---------------- */
+document.getElementById('share').addEventListener('click',()=>{
+  openSheet(
+    '<h3>Share your ranking</h3>'
+    +'<button class="sheet-opt" id="sh-text">Copy as text<small>numbered list \u2014 paste anywhere</small></button>'
+    +'<button class="sheet-opt" id="sh-img">Save as image<small>PNG card for stories or group chats</small></button>'
+  );
+  document.getElementById('sh-text').addEventListener('click',async()=>{
+    const ok=await copyText(rankingText());
+    closeSheet(); toast(ok?'Ranking copied':'Copy failed');
+  });
+  document.getElementById('sh-img').addEventListener('click',shareImage);
 });
 
-document.getElementById('save').addEventListener('click',async()=>{
-  const ok=await copyText(btoa(JSON.stringify({s:state,n:notes,o:order,a:awards,sp:scenePick,ody:odysseyUnlocked})));
-  toast(ok?'Save code copied':'Copy failed');
-});
-
-document.getElementById('load').addEventListener('click',()=>{
-  const code=prompt('Paste your save code:'); if(!code) return;
-  try{
-    const d=JSON.parse(atob(code.trim()));
-    if(!d.s||!d.o) throw 0;
-    applySave(d);
-    if(odysseyUnlocked) FILMS.find(f=>f.id==='ody').locked=false;
-    prevRank={}; render(); persist(); toast('Scores restored');
-  }catch(e){ toast('Invalid save code'); }
+document.getElementById('save').addEventListener('click',()=>{
+  const code=btoa(JSON.stringify(snapshot()));
+  openSheet(
+    '<h3>Save &amp; restore</h3>'
+    +'<p>This browser remembers your ranking automatically. Use a code to move it to another device.</p>'
+    +'<textarea class="sheet-code" id="sv-code" readonly>'+code+'</textarea>'
+    +'<button class="sheet-opt" id="sv-copy">Copy my code</button>'
+    +'<textarea class="sheet-code" id="sv-in" placeholder="paste a code here to restore\u2026"></textarea>'
+    +'<button class="sheet-opt" id="sv-load">Restore from code</button>'
+  );
+  document.getElementById('sv-copy').addEventListener('click',async()=>{
+    const ok=await copyText(code); toast(ok?'Save code copied':'Copy failed');
+  });
+  document.getElementById('sv-load').addEventListener('click',()=>{
+    const val=document.getElementById('sv-in').value.trim();
+    if(!val){ toast('Paste a code first'); return; }
+    try{
+      const dd=JSON.parse(atob(val));
+      if(!dd.s||!dd.o) throw 0;
+      applySave(dd); prevRank={}; render(); persist();
+      closeSheet(); toast('Ranking restored');
+    }catch(e){ toast('Invalid save code'); }
+  });
 });
 
 document.getElementById('reset').addEventListener('click',()=>{
-  if(!confirm('Wipe all ratings, notes, and awards?')) return;
-  state=freshState(); notes={}; prevRank={}; scenePick=''; openScenePicker='';
-  awards={batman:'',setpiece:'',twist:'',villain:'',voice:''};
+  if(!confirm('Wipe all ratings, notes, set pieces, and awards?')) return;
+  state=freshState(); notes={}; favScene={}; prevRank={}; openScenePicker='';
+  awards={batman:'',setpiece:'',twist:'',villain:'',rewatch:''};
   odysseyUnlocked=false; FILMS.find(f=>f.id==='ody').locked=true;
   order=FILMS.filter(f=>!f.locked).map(f=>f.id);
   FILMS.forEach(f=>{ if(f.n) notes[f.id]=f.n; });
@@ -532,7 +796,6 @@ document.getElementById('reset').addEventListener('click',()=>{
 });
 
 restore();
-if(odysseyUnlocked) FILMS.find(f=>f.id==='ody').locked=false;
 render();
 </script>
 </body>
