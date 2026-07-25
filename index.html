@@ -8,32 +8,33 @@
 
 <!-- ============================================================
      OPEN GRAPH / SOCIAL PREVIEW
-     TODO before deploy: replace https://nolanindex.netlify.app
-     with your real Netlify URL (3 spots below).
+     Live domain: https://nolanindex.com
+     Set this as the primary domain in Netlify (Domain management),
+     so the .netlify.app URL redirects here instead of competing with it.
      OG images must be ABSOLUTE urls — relative paths won't unfurl.
-     Recommended image: 1200x630px, put it at /og.png in the repo root.
+     Image lives at /og.png in the repo root.
      ============================================================ -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Nolan Index">
 <meta property="og:title" content="The Nolan Index — Rank Every Christopher Nolan Film">
 <meta property="og:description" content="Score every Nolan film. Crown the best set piece. Prove you've seen The Odyssey.">
-<meta property="og:url" content="https://nolanindex.netlify.app">
-<meta property="og:image" content="https://nolanindex.netlify.app/og.png">
+<meta property="og:url" content="https://nolanindex.com">
+<meta property="og:image" content="https://nolanindex.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Nolan Index">
 <meta name="twitter:description" content="Score every Nolan film. Crown the best set piece. Prove you've seen The Odyssey.">
-<meta name="twitter:image" content="https://nolanindex.netlify.app/og.png">
+<meta name="twitter:image" content="https://nolanindex.com/og.png">
 <meta name="theme-color" content="#0a0e14">
-<link rel="canonical" href="https://nolanindex.netlify.app">
+<link rel="canonical" href="https://nolanindex.com">
 
 <!-- ============================================================
      ANALYTICS — pick ONE, uncomment, replace the domain.
      Both are cookieless + GDPR-friendly (no consent banner needed).
      Plausible: paid, best dashboard. GoatCounter: free forever.
      ============================================================ -->
-<!-- <script defer data-domain="nolanindex.netlify.app" src="https://plausible.io/js/script.js"></script> -->
+<!-- <script defer data-domain="nolanindex.com" src="https://plausible.io/js/script.js"></script> -->
 <!-- <script data-goatcounter="https://YOURCODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script> -->
 
 <style>
@@ -662,17 +663,20 @@ function closeSheet(){ sheetWrap.classList.remove('open'); }
 sheetWrap.addEventListener('click',e=>{ if(e.target===sheetWrap) closeSheet(); });
 
 /* ---------------- ranking text ---------------- */
+const SITE='nolanindex.com';
+
 function rankingText(){
-  return order.filter(id=>!state[id].unseen).map((id,i)=>{
+  const lines=order.filter(id=>!state[id].unseen).map((id,i)=>{
     const f=FILMS.find(x=>x.id===id), v=state[id].rating;
     return (i+1)+'. '+f.t+' \u2014 '+(v!==null?v.toFixed(1):'\u2013');
-  }).join('\n');
+  });
+  return lines.join('\n')+'\n\nRank yours \u2192 '+SITE;
 }
 
 /* ---------------- share image ---------------- */
 async function buildImage(){
   const ids=order.filter(id=>!state[id].unseen);
-  const W=1080, PADX=72, HEAD=250, ROW=84, FOOT=110;
+  const W=1080, PADX=72, HEAD=250, ROW=84, FOOT=158;
   const H=HEAD+ids.length*ROW+FOOT;
   const c=document.createElement('canvas');
   c.width=W; c.height=H;
@@ -722,9 +726,23 @@ async function buildImage(){
     const t=FILMS.find(f=>f.id===awards[a.k]).t;
     return a.label+': '+(a.needsScene&&favScene[awards[a.k]]?favScene[awards[a.k]]:t);
   });
+  // divider above the footer
+  g.fillStyle='#1e2836';
+  g.fillRect(PADX, H-FOOT+26, W-PADX*2, 1);
+  if(held.length){
+    g.fillStyle='#5a6b80';
+    g.font='500 20px "Spline Sans Mono", monospace';
+    g.fillText(held.slice(0,2).join('   \u00B7   '), PADX, H-76);
+  }
+  // the call to action — biggest thing in the footer
+  g.fillStyle='#f5a623';
+  g.font='600 34px "Spline Sans Mono", monospace';
+  g.fillText(SITE, PADX, H-28);
   g.fillStyle='#5a6b80';
   g.font='500 20px "Spline Sans Mono", monospace';
-  g.fillText(held.length?held.slice(0,2).join('   \u00B7   '):'nolanindex', PADX, H-52);
+  g.textAlign='right';
+  g.fillText('rank yours', W-PADX, H-30);
+  g.textAlign='left';
 
   return new Promise(res=>c.toBlob(res,'image/png'));
 }
@@ -735,7 +753,8 @@ async function shareImage(){
   if(!blob){ toast('Image failed'); return; }
   const file=new File([blob],'nolan-index.png',{type:'image/png'});
   if(navigator.canShare && navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file],title:'The Nolan Index'}); closeSheet(); return; }
+    try{ await navigator.share({files:[file],title:'The Nolan Index',
+                                  text:'My Nolan ranking \u2014 rank yours at '+SITE}); closeSheet(); return; }
     catch(e){ if(e.name==='AbortError'){ closeSheet(); return; } }
   }
   const url=URL.createObjectURL(blob);
@@ -749,8 +768,8 @@ async function shareImage(){
 document.getElementById('share').addEventListener('click',()=>{
   openSheet(
     '<h3>Share your ranking</h3>'
-    +'<button class="sheet-opt" id="sh-text">Copy as text<small>numbered list \u2014 paste anywhere</small></button>'
-    +'<button class="sheet-opt" id="sh-img">Save as image<small>PNG card for stories or group chats</small></button>'
+    +'<button class="sheet-opt" id="sh-text">Copy as text<small>numbered list + link \u2014 paste anywhere</small></button>'
+    +'<button class="sheet-opt" id="sh-img">Save as image<small>PNG card with the link on it</small></button>'
   );
   document.getElementById('sh-text').addEventListener('click',async()=>{
     const ok=await copyText(rankingText());
