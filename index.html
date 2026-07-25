@@ -4,164 +4,189 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Nolan Index</title>
+<meta name="description" content="Rank every Christopher Nolan film. Hand out the awards. Unlock The Odyssey.">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Spline+Sans+Mono:wght@400;500;600&display=swap');
 
   :root{
-    --ink:#0a0e14;
-    --panel:#111721;
-    --line:#1e2836;
-    --fog:#8ea0b5;
-    --paper:#e8edf2;
-    --amber:#f5a623;
-    --steel:#4a90d9;
-    --dim:#5a6b80;
-    --gold:#e8c547;
+    --ink:#0a0e14; --panel:#111721; --line:#1e2836; --fog:#8ea0b5;
+    --paper:#e8edf2; --amber:#f5a623; --steel:#4a90d9; --dim:#5a6b80; --gold:#e8c547;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
     background:var(--ink);color:var(--paper);
     font-family:'Archivo',sans-serif;line-height:1.4;
-    -webkit-font-smoothing:antialiased;padding-bottom:110px;
+    -webkit-font-smoothing:antialiased;padding-bottom:96px;
   }
 
-  header{padding:44px 24px 26px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+  header{padding:36px 20px 22px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
   header::before{
     content:"";position:absolute;inset:0;
     background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(74,144,217,.05) 78px 79px);
     pointer-events:none;
   }
-  .kicker{
-    font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.32em;
-    text-transform:uppercase;color:var(--amber);margin-bottom:14px;
-  }
-  h1{font-size:clamp(38px,9vw,84px);font-weight:900;line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
+  .kicker{font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--amber);margin-bottom:12px}
+  h1{font-size:clamp(36px,10vw,84px);font-weight:900;line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
   h1 span{color:var(--dim)}
-  .sub{margin-top:16px;max-width:580px;color:var(--fog);font-size:14px;font-family:'Spline Sans Mono',monospace}
+  .sub{margin-top:14px;max-width:580px;color:var(--fog);font-size:13px;font-family:'Spline Sans Mono',monospace}
 
   .awardbar{
-    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
-    padding:16px 24px;border-bottom:1px solid var(--line);
-    font-family:'Spline Sans Mono',monospace;font-size:11px;
+    display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+    padding:14px 20px;border-bottom:1px solid var(--line);
+    font-family:'Spline Sans Mono',monospace;font-size:10px;
   }
-  .awardbar b{color:var(--gold);letter-spacing:.05em;margin-right:4px}
-  .awardbar .chip{
-    padding:4px 10px;border:1px solid var(--line);border-radius:2px;color:var(--fog);
-    display:flex;gap:6px;align-items:center;
-  }
+  .awardbar b{color:var(--gold);letter-spacing:.05em;margin-right:2px;font-size:10px}
+  .awardbar .chip{padding:4px 9px;border:1px solid var(--line);border-radius:2px;color:var(--fog)}
   .awardbar .chip.taken{border-color:var(--gold);color:var(--gold)}
-  .awardbar .chip .who{color:var(--paper)}
-  .awardbar .chip.taken .who{color:var(--gold)}
 
-  .list{padding:8px 16px}
-
-  .card.locked{border:1px dashed var(--amber);background:linear-gradient(135deg,var(--panel) 60%, rgba(245,166,35,.06))}
-  .card.locked .rank{color:var(--amber)}
-  .locked-msg{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--amber);margin-top:10px;letter-spacing:.08em}
+  .list{padding:6px 12px}
 
   .card{
     background:var(--panel);border:1px solid var(--line);
-    margin:12px 0;padding:20px 22px;
-    display:grid;grid-template-columns:52px 1fr 140px;gap:18px;align-items:start;
+    margin:10px 0;padding:18px;
+    display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;
     transition:border-color .25s;will-change:transform;
   }
   .card:hover{border-color:var(--steel)}
-  .rank{font-family:'Spline Sans Mono',monospace;font-size:30px;font-weight:600;color:var(--dim);line-height:1;padding-top:2px}
+  .card.locked{border:1px dashed var(--amber);background:linear-gradient(135deg,var(--panel) 60%, rgba(245,166,35,.06))}
+  .card.locked .rank{color:var(--amber)}
+  .locked-msg{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--amber);margin-top:8px;letter-spacing:.06em;line-height:1.6}
+
+  .rank{font-family:'Spline Sans Mono',monospace;font-size:26px;font-weight:600;color:var(--dim);line-height:1;padding-top:3px}
   .card.scored .rank{color:var(--amber)}
-  .delta{display:block;font-size:11px;margin-top:6px;font-weight:600;letter-spacing:.05em}
+  .delta{display:block;font-size:10px;margin-top:5px;font-weight:600;letter-spacing:.05em}
   .delta.up{color:#5a9e6f}.delta.down{color:#a0556b}.delta.same{color:var(--dim)}
 
-  .title-block h2{font-size:22px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase;display:inline}
-  .yr{font-family:'Spline Sans Mono',monospace;color:var(--dim);font-size:12px;margin-left:8px;font-weight:400}
+  .title-block{min-width:0}
+  .title-block h2{font-size:19px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase;display:inline}
+  .yr{font-family:'Spline Sans Mono',monospace;color:var(--dim);font-size:11px;margin-left:7px;font-weight:400}
 
   .note-input{
-    display:block;width:100%;margin-top:8px;background:transparent;border:none;
+    display:block;width:100%;margin-top:7px;background:transparent;border:none;
     border-bottom:1px dashed transparent;color:var(--fog);font-size:13px;font-style:italic;
-    font-family:'Archivo',sans-serif;padding:2px 0;outline:none;transition:border-color .2s;
+    font-family:'Archivo',sans-serif;padding:3px 0;outline:none;transition:border-color .2s;
   }
   .note-input:hover,.note-input:focus{border-bottom-color:var(--dim)}
   .note-input::placeholder{color:var(--dim);opacity:.6}
 
-  /* badge picker */
-  .badge-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+  /* score row: value + slider inline, thumb-friendly */
+  .score-row{display:flex;align-items:center;gap:14px;margin-top:12px}
+  .rate-val{
+    font-family:'Spline Sans Mono',monospace;font-size:28px;font-weight:600;
+    line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+    min-width:66px;
+  }
+  .rate-val small{font-size:11px;color:var(--dim);font-weight:400;margin-left:2px}
+  .rate-val.empty{color:var(--dim)}
+  .rate-slider{
+    -webkit-appearance:none;appearance:none;flex:1;height:6px;
+    background:var(--line);border-radius:3px;outline:none;cursor:pointer;
+    touch-action:none;
+  }
+  .rate-slider::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+    background:var(--amber);border:3px solid var(--ink);cursor:pointer;box-shadow:0 0 0 1px var(--amber);
+  }
+  .rate-slider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--amber);border:3px solid var(--ink);cursor:pointer}
+  .rate-slider:focus-visible{outline:2px solid var(--steel);outline-offset:4px}
+  .rate-slider.untouched::-webkit-slider-thumb{background:var(--dim);box-shadow:0 0 0 1px var(--dim)}
+  .rate-slider.untouched::-moz-range-thumb{background:var(--dim)}
+  .tier{
+    display:inline-block;margin-top:9px;padding:3px 9px;border-radius:2px;
+    font-family:'Spline Sans Mono',monospace;font-size:9px;letter-spacing:.1em;
+    text-transform:uppercase;font-weight:600;
+  }
+
+  .badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
   .bpick{
     font-family:'Spline Sans Mono',monospace;font-size:10px;font-weight:600;
-    letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;border-radius:2px;
+    letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;border-radius:2px;
     background:transparent;border:1px solid var(--line);color:var(--dim);cursor:pointer;
     transition:border-color .18s,color .18s,background .18s;user-select:none;
+    min-height:38px;
   }
   .bpick:hover:not(:disabled){border-color:var(--fog);color:var(--fog)}
   .bpick.on{border-color:var(--gold);color:var(--gold);background:rgba(232,197,71,.08);box-shadow:0 0 8px rgba(232,197,71,.15)}
   .bpick:disabled{opacity:.32;cursor:not-allowed}
   .bpick .lock{font-size:9px;opacity:.7;margin-left:4px}
 
-  .score-wrap{text-align:right}
-  .rate-val{
-    font-family:'Spline Sans Mono',monospace;font-size:34px;font-weight:600;
-    line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+  /* set piece scene picker */
+  .scene-picker{
+    display:none;flex-wrap:wrap;gap:6px;margin-top:8px;padding:10px;
+    border:1px dashed var(--gold);border-radius:2px;background:rgba(232,197,71,.04);
   }
-  .rate-val.empty{color:var(--dim)}
-  .rate-slider{
-    -webkit-appearance:none;appearance:none;width:100%;height:4px;margin-top:12px;
-    background:var(--line);border-radius:2px;outline:none;cursor:pointer;
+  .scene-picker.open{display:flex}
+  .scene-picker .hint{
+    width:100%;font-family:'Spline Sans Mono',monospace;font-size:9px;
+    letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:2px;
   }
-  .rate-slider::-webkit-slider-thumb{
-    -webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;
-    background:var(--amber);border:2px solid var(--ink);cursor:pointer;box-shadow:0 0 0 1px var(--amber);
+  .scene{
+    font-family:'Spline Sans Mono',monospace;font-size:11px;padding:8px 12px;border-radius:2px;
+    background:transparent;border:1px solid var(--line);color:var(--fog);cursor:pointer;
+    transition:border-color .15s,color .15s;min-height:36px;
   }
-  .rate-slider::-moz-range-thumb{
-    width:18px;height:18px;border-radius:50%;background:var(--amber);border:2px solid var(--ink);cursor:pointer;
+  .scene:hover{border-color:var(--gold);color:var(--gold)}
+  .scene.chosen{border-color:var(--gold);color:var(--ink);background:var(--gold);font-weight:600}
+
+  /* odyssey gate */
+  .gate{margin-top:12px}
+  .gate .q{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--paper);margin-bottom:10px;line-height:1.5}
+  .gate-opts{display:flex;flex-wrap:wrap;gap:7px}
+  .gopt{
+    font-family:'Spline Sans Mono',monospace;font-size:12px;padding:10px 15px;border-radius:2px;
+    background:transparent;border:1px solid var(--line);color:var(--fog);cursor:pointer;
+    transition:all .15s;min-height:40px;
   }
-  .rate-slider:focus-visible{outline:2px solid var(--steel);outline-offset:4px}
-  .rate-slider.untouched::-webkit-slider-thumb{background:var(--dim);box-shadow:0 0 0 1px var(--dim)}
-  .rate-slider.untouched::-moz-range-thumb{background:var(--dim)}
-  .rate-scale{font-family:'Spline Sans Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-top:6px}
-  .tier{
-    display:inline-block;margin-top:8px;padding:3px 9px;border-radius:2px;
-    font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.1em;
-    text-transform:uppercase;font-weight:600;
+  .gopt:hover{border-color:var(--amber);color:var(--amber)}
+  .gopt.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .seen-btn{
+    font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    padding:11px 16px;border-radius:2px;cursor:pointer;border:1px solid var(--amber);
+    background:transparent;color:var(--amber);margin-top:10px;min-height:40px;
   }
+  .seen-btn:hover{background:var(--amber);color:var(--ink)}
 
   .bar{
-    position:fixed;bottom:0;left:0;right:0;background:rgba(10,14,20,.94);backdrop-filter:blur(10px);
-    border-top:1px solid var(--steel);padding:14px 24px;
-    display:flex;justify-content:space-between;align-items:center;gap:14px;z-index:50;flex-wrap:wrap;
+    position:fixed;bottom:0;left:0;right:0;background:rgba(10,14,20,.96);backdrop-filter:blur(10px);
+    border-top:1px solid var(--steel);padding:10px 14px;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:50;
   }
-  .bar .stat{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--fog)}
-  .bar .stat b{color:var(--amber);font-size:15px}
-  .btns{display:flex;gap:8px;flex-wrap:wrap}
-  button{
-    font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-    padding:10px 15px;border-radius:2px;cursor:pointer;border:1px solid var(--steel);
-    background:transparent;color:var(--steel);transition:background .2s,color .2s;
+  .bar .stat{font-family:'Spline Sans Mono',monospace;font-size:11px;color:var(--fog);white-space:nowrap}
+  .bar .stat b{color:var(--amber);font-size:14px}
+  .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  button.ctrl{
+    font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+    padding:10px 12px;border-radius:2px;cursor:pointer;border:1px solid var(--steel);
+    background:transparent;color:var(--steel);transition:background .2s,color .2s;min-height:38px;
   }
-  button:hover{background:var(--steel);color:var(--ink)}
-  button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-  button.primary{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:600}
-  button.primary:hover{background:var(--paper);border-color:var(--paper)}
+  button.ctrl:hover{background:var(--steel);color:var(--ink)}
+  button.ctrl:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  button.ctrl.primary{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:600}
+  button.ctrl.primary:hover{background:var(--paper);border-color:var(--paper)}
 
   .toast{
-    position:fixed;bottom:92px;left:50%;transform:translate(-50%,12px);background:var(--amber);color:var(--ink);
-    font-family:'Spline Sans Mono',monospace;font-size:12px;font-weight:600;padding:10px 18px;border-radius:2px;
-    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;letter-spacing:.05em;text-align:center;
+    position:fixed;bottom:84px;left:50%;transform:translate(-50%,12px);background:var(--amber);color:var(--ink);
+    font-family:'Spline Sans Mono',monospace;font-size:12px;font-weight:600;padding:10px 16px;border-radius:2px;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;letter-spacing:.04em;
+    text-align:center;max-width:90vw;
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
   @media (prefers-reduced-motion: reduce){.card{transition:none}}
-  @media(max-width:640px){
-    .card{grid-template-columns:38px 1fr;gap:12px;padding:16px}
-    .score-wrap{grid-column:1/-1;text-align:left}
-    .rate-slider{margin-top:8px}
-    .bar{padding:12px 16px}
+  @media(min-width:700px){
+    .card{grid-template-columns:52px 1fr;padding:20px 24px}
+    .list{padding:8px 16px;max-width:860px;margin:0 auto}
+    header,.awardbar{padding-left:24px;padding-right:24px}
   }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="kicker">&#9719; One rating &middot; Five awards &middot; Anticipating The Odyssey</div>
+  <div class="kicker">&#9719; One rating &middot; Five awards &middot; The Odyssey awaits</div>
   <h1>The Nolan<br><span>Index</span></h1>
-  <p class="sub">Give each film a single 0&ndash;10 score, then hand out awards. Each film can hold up to three badges, and every award belongs to exactly one film &mdash; claim it and it moves.</p>
+  <p class="sub">Score each film 0&ndash;10. Hand out the awards &mdash; max three per film, each award lives on exactly one film. Seen The Odyssey? Prove it.</p>
 </header>
 
 <div class="awardbar" id="awardbar"><b>AWARDS</b></div>
@@ -169,13 +194,13 @@
 <div class="list" id="list"></div>
 
 <div class="bar">
-  <div class="stat">Scored: <b id="count">0</b>/10 &nbsp;&middot;&nbsp; Avg: <b id="avg">&mdash;</b></div>
+  <div class="stat"><b id="count">0</b>/<span id="denom">10</span> &middot; avg <b id="avg">&mdash;</b></div>
   <div class="btns">
-    <button id="copy">Copy ranking</button>
-    <button id="save">Save code</button>
-    <button id="load">Load code</button>
-    <button id="reset">Reset</button>
-    <button class="primary" id="rank">Re-rank &#9656;</button>
+    <button class="ctrl" id="copy">Copy</button>
+    <button class="ctrl" id="save">Save</button>
+    <button class="ctrl" id="load">Load</button>
+    <button class="ctrl" id="reset">Reset</button>
+    <button class="ctrl primary" id="rank">Re-rank</button>
   </div>
 </div>
 
@@ -183,29 +208,35 @@
 
 <script>
 const FILMS=[
-  {id:'opp', t:'Oppenheimer', y:2023},
-  {id:'tdk', t:'The Dark Knight', y:2008},
-  {id:'pre', t:'The Prestige', y:2006, n:'turn-of-the-century vibes, obsession, sacrifice, talent'},
-  {id:'inc', t:'Inception', y:2010},
-  {id:'tdkr',t:'The Dark Knight Rises', y:2012},
-  {id:'int', t:'Interstellar', y:2014},
-  {id:'bb',  t:'Batman Begins', y:2005},
-  {id:'ten', t:'Tenet', y:2020},
-  {id:'dun', t:'Dunkirk', y:2017},
-  {id:'mem', t:'Memento', y:2000},
+  {id:'opp', t:'Oppenheimer', y:2023, scenes:['Trinity test','Fission vs. fusion hearing','The stadium speech']},
+  {id:'tdk', t:'The Dark Knight', y:2008, scenes:['The truck flip','The tumbler','Bank heist opening','Hong Kong extraction']},
+  {id:'pre', t:'The Prestige', y:2006, n:'turn-of-the-century vibes, obsession, sacrifice, talent', scenes:['The Transported Man reveal','Tesla\u2019s field of hats','The drowning tanks']},
+  {id:'inc', t:'Inception', y:2010, scenes:['Rotating hallway','Snow mountain heist','Paris folds on top of itself','Zero-g van drop']},
+  {id:'tdkr',t:'The Dark Knight Rises', y:2012, scenes:['The bat scene','Plane hijack prologue','Stadium collapse','Sewer fight with Bane']},
+  {id:'int', t:'Interstellar', y:2014, scenes:['The docking scene','Tidal wave planet','The tesseract','Leaving Earth launch']},
+  {id:'bb',  t:'Batman Begins', y:2005, scenes:['Monorail finale','Fear gas in the Narrows','League of Shadows training']},
+  {id:'ten', t:'Tenet', y:2020, scenes:['The plane scene','Inverted highway chase','Temporal pincer battle']},
+  {id:'dun', t:'Dunkirk', y:2017, scenes:['Spitfire glide landing','The mole under fire','The sinking below deck']},
+  {id:'mem', t:'Memento', y:2000, scenes:['Reversed polaroid opening','The tattoo reveal','Chasing / being chased']},
+  {id:'ody', t:'The Odyssey', y:2026, locked:true, scenes:['(score it first \u2014 scenes coming)']},
 ];
-// AW[key] = {icon,label}. awards[key] = film id currently holding it (or '').
+const BATS=['bb','tdk','tdkr'];
 const AW=[
-  {k:'batman',  icon:'\u{1F987}', label:'Best Batman'},
-  {k:'setpiece',icon:'\u{1F4A5}', label:'Best Set Piece'},
+  {k:'batman',  icon:'\u{1F987}', label:'Best Batman', only:BATS},
+  {k:'setpiece',icon:'\u{1F4A5}', label:'Best Set Piece', scene:true},
   {k:'twist',   icon:'\u233E',    label:'Best Twist'},
   {k:'villain', icon:'\u2620',    label:'Best Villain'},
   {k:'voice',   icon:'\u{1F5E3}', label:'Best Voice'},
 ];
 const MAX_BADGES=3;
+const LS_KEY='nolan-index-v1';
 
-let state={}, notes={}, order=FILMS.map(f=>f.id), prevRank={};
+let state={}, notes={}, prevRank={};
 let awards={batman:'',setpiece:'',twist:'',villain:'',voice:''};
+let scenePick='';          // chosen scene name for setpiece
+let odysseyUnlocked=false;
+let openScenePicker='';    // film id whose scene picker is expanded
+let order=FILMS.filter(f=>!f.locked).map(f=>f.id);
 
 function freshState(){const s={};FILMS.forEach(f=>s[f.id]={rating:null});return s;}
 state=freshState();
@@ -218,21 +249,58 @@ function tierOf(v){
   if(v>=4)   return ['FLAWED','#b0894a'];
   return ['MISFIRE','#a0556b'];
 }
+const activeFilms=()=>FILMS.filter(f=>!f.locked||odysseyUnlocked);
 const badgeCount=id=>AW.filter(a=>awards[a.k]===id).length;
 
-function toggleAward(key,id){
-  if(awards[key]===id){ awards[key]=''; }        // un-award
-  else{
-    if(badgeCount(id)>=MAX_BADGES){ toast('That film already holds 3 badges'); return; }
-    awards[key]=id;                              // claim (auto-removes from previous holder)
+/* ---------- persistence (works when hosted; silently skipped in sandboxed previews) ---------- */
+function persist(){
+  try{
+    localStorage.setItem(LS_KEY,JSON.stringify({s:state,n:notes,o:order,a:awards,sp:scenePick,ody:odysseyUnlocked}));
+  }catch(e){}
+}
+function restore(){
+  try{
+    const d=JSON.parse(localStorage.getItem(LS_KEY));
+    if(d&&d.s&&d.o) applySave(d);
+  }catch(e){}
+}
+function applySave(d){
+  state=d.s; notes=d.n||{}; scenePick=d.sp||'';
+  awards=Object.assign({batman:'',setpiece:'',twist:'',villain:'',voice:''},d.a||{});
+  odysseyUnlocked=!!d.ody;
+  order=(d.o||[]).filter(id=>FILMS.some(f=>f.id===id));
+  activeFilms().forEach(f=>{ if(!order.includes(f.id)) order.push(f.id); if(!state[f.id]) state[f.id]={rating:null}; });
+  order=order.filter(id=>id!=='ody'||odysseyUnlocked);
+  FILMS.forEach(f=>{ if(!state[f.id]) state[f.id]={rating:null}; });
+}
+
+/* ---------- awards ---------- */
+function toggleAward(key,id,sceneName){
+  const aw=AW.find(a=>a.k===key);
+  if(aw.only && !aw.only.includes(id)) return;
+  if(awards[key]===id && !aw.scene){ awards[key]=''; render(); persist(); return; }
+  if(aw.scene){
+    if(awards[key]===id && openScenePicker!==id && !sceneName){
+      awards[key]=''; scenePick=''; render(); persist(); return;   // remove
+    }
+    if(!sceneName){                                                 // open picker
+      if(awards[key]!==id && badgeCount(id)>=MAX_BADGES){ toast('That film already holds 3 badges'); return; }
+      openScenePicker=(openScenePicker===id?'':id); render(); return;
+    }
+    awards[key]=id; scenePick=sceneName; openScenePicker='';        // choose scene
+    render(); persist(); return;
   }
-  render();
+  if(badgeCount(id)>=MAX_BADGES){ toast('That film already holds 3 badges'); return; }
+  awards[key]=id; render(); persist();
 }
 
 function badgesFor(id){
-  return AW.filter(a=>awards[a.k]===id).map(a=>a.icon+' '+a.label);
+  return AW.filter(a=>awards[a.k]===id).map(a=>
+    a.icon+' '+a.label+(a.scene&&scenePick?' \u00B7 '+scenePick:'')
+  );
 }
 
+/* ---------- cards ---------- */
 function cardHTML(f,i){
   const s=state[f.id], val=s.rating, scored=val!==null;
   const prev=prevRank[f.id];
@@ -245,52 +313,63 @@ function cardHTML(f,i){
   }
   const full=badgeCount(f.id)>=MAX_BADGES;
   const picker=AW.map(a=>{
+    if(a.only && !a.only.includes(f.id)) return '';   // Best Batman: trilogy only
     const on=awards[a.k]===f.id;
     const heldElsewhere=awards[a.k] && awards[a.k]!==f.id;
     const disabled=(!on && full);
-    let title=on?'click to remove':heldElsewhere?('currently: '+FILMS.find(x=>x.id===awards[a.k]).t):'award to this film';
+    let title=on?'tap to remove':heldElsewhere?('currently: '+FILMS.find(x=>x.id===awards[a.k]).t):'award to this film';
     if(disabled) title='this film already has 3 badges';
     return '<button class="bpick'+(on?' on':'')+'" data-aw="'+a.k+'" data-f="'+f.id+'"'
       +(disabled?' disabled':'')+' title="'+title+'">'
       +a.icon+' '+a.label
+      +(on&&a.scene&&scenePick?'<span class="lock">\u00B7 '+scenePick+'</span>':'')
       +(heldElsewhere?'<span class="lock">&#8226; '+FILMS.find(x=>x.id===awards[a.k]).t.split(' ').slice(-1)[0]+'</span>':'')
       +'</button>';
   }).join('');
 
-  let scoreCol;
-  if(scored){
-    const [tier,col]=tierOf(val);
-    scoreCol='<div class="rate-val">'+val.toFixed(1)+'<span class="rate-scale" style="margin:0 0 0 4px;display:inline">/10</span></div>'
-      +'<input class="rate-slider" type="range" min="0" max="10" step="0.1" value="'+val+'" data-f="'+f.id+'" aria-label="'+f.t+' rating">'
-      +'<div class="tier" style="background:'+col+';color:#0a0e14">'+tier+'</div>';
-  } else {
-    scoreCol='<div class="rate-val empty">\u2013.\u2013<span class="rate-scale" style="margin:0 0 0 4px;display:inline">/10</span></div>'
-      +'<input class="rate-slider untouched" type="range" min="0" max="10" step="0.1" value="5" data-f="'+f.id+'" aria-label="'+f.t+' rating">'
-      +'<div class="rate-scale">drag to score</div>';
-  }
+  const scenesOpen=openScenePicker===f.id;
+  const scenePicker='<div class="scene-picker'+(scenesOpen?' open':'')+'">'
+    +'<div class="hint">&#128165; pick the set piece</div>'
+    +f.scenes.map(sc=>'<button class="scene'+(awards.setpiece===f.id&&scenePick===sc?' chosen':'')+'" data-f="'+f.id+'" data-scene="'+sc.replace(/"/g,'&quot;')+'">'+sc+'</button>').join('')
+    +'</div>';
 
+  const sliderVal=scored?val:5;
   return '<div class="rank">'+String(i+1).padStart(2,'0')+delta+'</div>'
     +'<div class="title-block">'
       +'<h2>'+f.t+'</h2><span class="yr">'+f.y+'</span>'
       +'<input class="note-input" data-f="'+f.id+'" placeholder="one-line verdict\u2026" value="'+(notes[f.id]||'').replace(/"/g,'&quot;')+'" maxlength="120">'
+      +'<div class="score-row">'
+        +'<div class="rate-val'+(scored?'':' empty')+'">'+(scored?val.toFixed(1):'\u2013.\u2013')+'<small>/10</small></div>'
+        +'<input class="rate-slider'+(scored?'':' untouched')+'" type="range" min="0" max="10" step="0.1" value="'+sliderVal+'" data-f="'+f.id+'" aria-label="'+f.t+' rating">'
+      +'</div>'
+      +(scored?'<div class="tier" style="background:'+tierOf(val)[1]+';color:#0a0e14">'+tierOf(val)[0]+'</div>':'')
       +'<div class="badge-row">'+picker+'</div>'
-    +'</div>'
-    +'<div class="score-wrap">'+scoreCol+'</div>';
+      +scenePicker
+    +'</div>';
 }
 
-function odysseyHTML(){
+function lockedOdysseyHTML(){
   return '<div class="rank">&#8734;</div>'
     +'<div class="title-block"><h2>The Odyssey</h2><span class="yr">2026</span>'
-    +'<div class="locked-msg">&#9719; LOCKED UNTIL VIEWING &mdash; score it when you\u2019ve seen it.</div></div>'
-    +'<div class="score-wrap"><div class="rate-val empty">?.?</div><div class="rate-scale">Pending</div></div>';
+    +'<div class="locked-msg">&#9719; LOCKED &mdash; rating this one is a privilege for those who\u2019ve made the voyage.</div>'
+    +'<div class="gate" id="gate">'
+      +'<button class="seen-btn" id="seen-btn">I\u2019ve seen it &#9656;</button>'
+    +'</div></div>';
+}
+function gateQuestionHTML(){
+  const opts=['Athena','Circe','Calypso','Penelope'];
+  return '<div class="q">Prove it, sailor. Which goddess did Odysseus spend the most time with?</div>'
+    +'<div class="gate-opts">'+opts.map(o=>'<button class="gopt" data-g="'+o+'">'+o+'</button>').join('')+'</div>';
 }
 
 function render(){
   const list=document.getElementById('list');
   list.innerHTML='';
-  const ody=document.createElement('div');
-  ody.className='card locked'; ody.innerHTML=odysseyHTML();
-  list.appendChild(ody);
+  if(!odysseyUnlocked){
+    const ody=document.createElement('div');
+    ody.className='card locked'; ody.innerHTML=lockedOdysseyHTML();
+    list.appendChild(ody);
+  }
   order.forEach((id,i)=>{
     const f=FILMS.find(x=>x.id===id);
     const card=document.createElement('div');
@@ -305,9 +384,8 @@ function renderAwardBar(){
   const bar=document.getElementById('awardbar');
   bar.innerHTML='<b>AWARDS</b>'+AW.map(a=>{
     const holder=awards[a.k];
-    const who=holder?FILMS.find(f=>f.id===holder).t:'\u2014 open';
-    return '<span class="chip'+(holder?' taken':'')+'">'+a.icon+' '+a.label
-      +' <span class="who">'+who+'</span></span>';
+    const who=holder?FILMS.find(f=>f.id===holder).t:'open';
+    return '<span class="chip'+(holder?' taken':'')+'">'+a.icon+' '+who+'</span>';
   }).join('');
 }
 
@@ -318,7 +396,7 @@ function reRank(animate){
   order=[...order].sort((a,b)=>{
     const va=state[a].rating, vb=state[b].rating;
     const sa=va===null?-1:va, sb=vb===null?-1:vb;
-    return sb!==sa?sb-sa:prevRank[a]-prevRank[b];
+    return sb!==sa?sb-sa:(prevRank[a]??99)-(prevRank[b]??99);
   });
   render();
   if(animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -330,6 +408,7 @@ function reRank(animate){
       }
     });
   }
+  persist();
 }
 
 function bind(){
@@ -339,16 +418,15 @@ function bind(){
       const v=Math.round(+e.target.value*10)/10;
       state[fid].rating=v;
       e.target.classList.remove('untouched');
-      // live-update this card's number + tier without re-rendering (keeps drag alive)
       const card=e.target.closest('.card');
       const [tier,col]=tierOf(v);
       const valEl=card.querySelector('.rate-val');
       valEl.classList.remove('empty');
-      valEl.innerHTML=v.toFixed(1)+'<span class="rate-scale" style="margin:0 0 0 4px;display:inline">/10</span>';
+      valEl.innerHTML=v.toFixed(1)+'<small>/10</small>';
       let tEl=card.querySelector('.tier');
       if(!tEl){
         tEl=document.createElement('div');tEl.className='tier';
-        card.querySelector('.score-wrap').appendChild(tEl);
+        card.querySelector('.score-row').after(tEl);
       }
       tEl.textContent=tier;tEl.style.background=col;tEl.style.color='#0a0e14';
       card.classList.add('scored');
@@ -357,7 +435,7 @@ function bind(){
     inp.addEventListener('change',()=>{ reRank(true); });
   });
   document.querySelectorAll('.note-input').forEach(inp=>{
-    inp.addEventListener('input',e=>{ notes[e.target.dataset.f]=e.target.value; });
+    inp.addEventListener('input',e=>{ notes[e.target.dataset.f]=e.target.value; persist(); });
   });
   document.querySelectorAll('.bpick').forEach(btn=>{
     btn.addEventListener('click',e=>{
@@ -366,11 +444,37 @@ function bind(){
       toggleAward(b.dataset.aw, b.dataset.f);
     });
   });
+  document.querySelectorAll('.scene').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      toggleAward('setpiece', e.currentTarget.dataset.f, e.currentTarget.dataset.scene);
+    });
+  });
+  const seen=document.getElementById('seen-btn');
+  if(seen) seen.addEventListener('click',()=>{
+    document.getElementById('gate').innerHTML=gateQuestionHTML();
+    document.querySelectorAll('.gopt').forEach(g=>{
+      g.addEventListener('click',ev=>{
+        if(ev.currentTarget.dataset.g==='Calypso'){
+          odysseyUnlocked=true;
+          FILMS.find(f=>f.id==='ody').locked=false;
+          if(!order.includes('ody')) order.push('ody');
+          render(); persist();
+          toast('\u26F5 Welcome home, Odysseus. Score it.');
+        } else {
+          ev.currentTarget.classList.add('shake');
+          setTimeout(()=>ev.currentTarget.classList.remove('shake'),450);
+          toast('Seven years, sailor. Seven years. Try again \u2014 or go watch it.');
+        }
+      });
+    });
+  });
 }
 
 function updateBar(){
-  const done=FILMS.filter(f=>state[f.id].rating!==null);
+  const films=activeFilms();
+  const done=films.filter(f=>state[f.id].rating!==null);
   document.getElementById('count').textContent=done.length;
+  document.getElementById('denom').textContent=films.length;
   document.getElementById('avg').textContent=
     done.length?(done.reduce((a,f)=>a+state[f.id].rating,0)/done.length).toFixed(1):'\u2014';
 }
@@ -378,7 +482,7 @@ function updateBar(){
 function toast(msg){
   const t=document.getElementById('toast');
   t.textContent=msg; t.classList.add('show');
-  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200);
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600);
 }
 
 async function copyText(txt){
@@ -397,12 +501,12 @@ document.getElementById('copy').addEventListener('click',async()=>{
     return (i+1)+'. '+f.t+' \u2014 '+(v!==null?v.toFixed(1):'\u2013');
   });
   const ok=await copyText(lines.join('\n'));
-  toast(ok?'Ranking copied \u2014 paste anywhere':'Copy failed');
+  toast(ok?'Ranking copied':'Copy failed');
 });
 
 document.getElementById('save').addEventListener('click',async()=>{
-  const ok=await copyText(btoa(JSON.stringify({s:state,n:notes,o:order,a:awards})));
-  toast(ok?'Save code copied \u2014 keep it safe':'Copy failed');
+  const ok=await copyText(btoa(JSON.stringify({s:state,n:notes,o:order,a:awards,sp:scenePick,ody:odysseyUnlocked})));
+  toast(ok?'Save code copied':'Copy failed');
 });
 
 document.getElementById('load').addEventListener('click',()=>{
@@ -410,22 +514,25 @@ document.getElementById('load').addEventListener('click',()=>{
   try{
     const d=JSON.parse(atob(code.trim()));
     if(!d.s||!d.o) throw 0;
-    state=d.s; notes=d.n||{}; awards=Object.assign({batman:'',setpiece:'',twist:'',villain:'',voice:''},d.a||{});
-    order=d.o.filter(id=>FILMS.some(f=>f.id===id));
-    FILMS.forEach(f=>{ if(!order.includes(f.id)) order.push(f.id); if(!state[f.id]) state[f.id]={rating:null}; });
-    prevRank={}; render(); toast('Scores restored');
+    applySave(d);
+    if(odysseyUnlocked) FILMS.find(f=>f.id==='ody').locked=false;
+    prevRank={}; render(); persist(); toast('Scores restored');
   }catch(e){ toast('Invalid save code'); }
 });
 
 document.getElementById('reset').addEventListener('click',()=>{
   if(!confirm('Wipe all ratings, notes, and awards?')) return;
-  state=freshState(); notes={}; prevRank={};
+  state=freshState(); notes={}; prevRank={}; scenePick=''; openScenePicker='';
   awards={batman:'',setpiece:'',twist:'',villain:'',voice:''};
-  order=FILMS.map(f=>f.id);
+  odysseyUnlocked=false; FILMS.find(f=>f.id==='ody').locked=true;
+  order=FILMS.filter(f=>!f.locked).map(f=>f.id);
   FILMS.forEach(f=>{ if(f.n) notes[f.id]=f.n; });
-  render(); toast('Reset to original order');
+  try{localStorage.removeItem(LS_KEY);}catch(e){}
+  render(); toast('Reset');
 });
 
+restore();
+if(odysseyUnlocked) FILMS.find(f=>f.id==='ody').locked=false;
 render();
 </script>
 </body>
